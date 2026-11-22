@@ -254,11 +254,13 @@ func clipboard_paste():
 		for i in values.size():
 			if i >= edit_cursor_positions.size():
 				select_cell(edited_cells[0] + Vector2i(0, i))
+
 			if text_cells:
 				edit_cursor_positions[i] = pasted_lines[i % pasted_lines.size()].length()
 				values[i] = pasted_lines[i % pasted_lines.size()]
+
 			else:
-				values[i] = clipboard[i]
+				values[i] = clipboard[i % pasted_lines.size()]
 
 		editor_view.set_edited_cells_values(values)
 
