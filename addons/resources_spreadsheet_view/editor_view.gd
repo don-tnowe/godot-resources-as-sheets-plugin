@@ -502,6 +502,9 @@ func get_edited_cells_values() -> Array:
 
 func _update_resources(update_rows : Array, update_row_indices : Array[int], update_column : int, values : Array):
 	var column_editor : Object = _selection.column_editors[update_column]
+	for i in values.size():
+		values[i] = type_convert(values[i], column_types[update_column])
+
 	for i in update_rows.size():
 		var row := update_row_indices[i]
 		io.set_value(
