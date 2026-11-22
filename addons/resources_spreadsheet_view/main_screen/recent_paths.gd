@@ -3,7 +3,7 @@ extends OptionButton
 
 @onready var editor_view := $"../../../../.."
 
-var recent_paths := []
+var recent_paths : Array[String] = []
 
 
 func _ready():
@@ -19,13 +19,16 @@ func load_paths(paths):
 
 
 func reload_paths():
-	var path_count = recent_paths.size()
-	var removed = 0
-	for x in path_count - removed:	
-		x -= removed
-		if !DirAccess.dir_exists_absolute(recent_paths[x]):
+	var path_count := recent_paths.size()
+	var removed := 0
+	for i in path_count - removed:	
+		i -= removed
+		var x := recent_paths[i]
+		var found_subresource_separator := x.find("::")
+		var folderpath_no_subresource := x.left(found_subresource_separator) if found_subresource_separator >= 0 else x
+		if !DirAccess.dir_exists_absolute(folderpath_no_subresource):
 			removed += 1
-			remove_path_from_recent(x)
+			remove_path_from_recent(i)
 
 
 func add_path_to_recent(path : String, is_loading : bool = false):

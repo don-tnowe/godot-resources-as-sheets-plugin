@@ -135,12 +135,13 @@ func display_folder(folderpath : String, sort_by : StringName = "", sort_reverse
 		folderpath = folderpath.get_base_dir() + "/"
 
 	var folder_doesnt_exist_label = %"FolderDoesntExistLabel"
-	if !DirAccess.dir_exists_absolute(folderpath):
+	var found_subresource_separator := folderpath.find("::")
+	var folderpath_no_subresource := folderpath.left(found_subresource_separator) if found_subresource_separator >= 0 else folderpath
+	if !DirAccess.dir_exists_absolute(folderpath_no_subresource):
 		folder_doesnt_exist_label.visible = true
 		return
-	else:
-		folder_doesnt_exist_label.visible = false
 
+	folder_doesnt_exist_label.visible = false
 	node_recent_paths.add_path_to_recent(folderpath)
 	node_folder_path.text = folderpath
 
