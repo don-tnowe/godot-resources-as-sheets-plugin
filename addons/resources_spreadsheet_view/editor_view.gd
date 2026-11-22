@@ -135,9 +135,7 @@ func display_folder(folderpath : String, sort_by : StringName = "", sort_reverse
 		folderpath = folderpath.get_base_dir() + "/"
 
 	var folder_doesnt_exist_label = %"FolderDoesntExistLabel"
-	var found_subresource_separator := folderpath.find("::")
-	var folderpath_no_subresource := folderpath.left(found_subresource_separator) if found_subresource_separator >= 0 else folderpath
-	if !DirAccess.dir_exists_absolute(folderpath_no_subresource):
+	if !is_valid_path(folderpath):
 		folder_doesnt_exist_label.visible = true
 		return
 
@@ -498,6 +496,23 @@ func get_edited_cells_values() -> Array:
 		result[i] = io.get_value(rows[_selection.get_cell_row(cells[i])], columns[column_index])
 	
 	return result
+
+
+func is_valid_path(folderpath : String) -> bool:
+	var found_subresource_separator := folderpath.find("::")
+	var folderpath_no_subresource := folderpath.left(found_subresource_separator) if found_subresource_separator >= 0 else folderpath
+	var is_import_resource := folderpath_no_subresource.get_extension() == "tres"
+	if is_import_resource:
+		if !ResourceLoader.exists(folderpath_no_subresource):
+			return false
+
+		if load(folderpath_no_subresource) is not ResourceTablesImport:
+			return false
+
+	elif !DirAccess.dir_exists_absolute(folderpath_no_subresource):
+		return false
+
+	return true
 
 
 func _update_resources(update_rows : Array, update_row_indices : Array[int], update_column : int, values : Array):

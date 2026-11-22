@@ -23,10 +23,7 @@ func reload_paths():
 	var removed := 0
 	for i in path_count - removed:	
 		i -= removed
-		var x := recent_paths[i]
-		var found_subresource_separator := x.find("::")
-		var folderpath_no_subresource := x.left(found_subresource_separator) if found_subresource_separator >= 0 else x
-		if !DirAccess.dir_exists_absolute(folderpath_no_subresource):
+		if not editor_view.is_valid_path(recent_paths[i]):
 			removed += 1
 			remove_path_from_recent(i)
 
