@@ -47,7 +47,7 @@ func _ready():
 		var as_var = JSON.parse_string(as_text)
 
 		node_recent_paths.load_paths(as_var.get(&"recent_paths", []))
-		node_columns.column_properties = as_var.get(&"column_properties", {})
+		node_columns.column_properties = _restore_ints(as_var.get(&"column_properties", {}))
 		table_functions_dict = as_var.get(&"table_functions", {})
 		for x in $"HeaderContentSplit/VBoxContainer/Search/Search".get_children():
 			if x.has_method(&"load_saved_functions"):
@@ -62,6 +62,19 @@ func _ready():
 
 	if node_recent_paths.recent_paths.size() >= 1:
 		display_folder(node_recent_paths.recent_paths[-1], &"resource_name", false, true)
+
+
+# JSON has no int type, so whole numbers load back as floats and the next
+# save writes 0.0 where the file had 0. Keeps saved_state.json stable.
+static func _restore_ints(column_properties : Dictionary) -> Dictionary:
+	for path_columns in column_properties.values():
+		for properties in path_columns.values():
+			for k in properties:
+				var value = properties[k]
+				if value is float and value == int(value):
+					properties[k] = int(value)
+
+	return column_properties
 
 
 func save_data():
