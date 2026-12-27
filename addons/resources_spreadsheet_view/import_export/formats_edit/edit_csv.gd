@@ -12,7 +12,18 @@ func get_value(entry, key : String):
 
 func set_value(entry, key : String, value, index : int):
 	entry.set(key, value)
-	csv_rows[resource_original_positions[entry]] = import_data.resource_to_strings(entry)
+	var row_index : int = resource_original_positions[entry]
+	csv_rows[row_index] = _resource_to_csv_strings(entry, row_index)
+
+
+func _resource_to_csv_strings(entry : Resource, row_index : int) -> PackedStringArray:
+	var strings : PackedStringArray = import_data.resource_to_strings(entry)
+	# Direct CSV rows are unsaved Resources, so their built-in resource_path
+	# is empty. Preserve the original CSV data in this hidden column.
+	for i in import_data.prop_names.size():
+		if import_data.prop_names[i] == "resource_path" and i < csv_rows[row_index].size():
+			strings[i] = csv_rows[row_index][i]
+	return strings
 
 
 func save_entries(all_entries : Array, indices : Array, repeat : bool = true):
@@ -21,6 +32,8 @@ func save_entries(all_entries : Array, indices : Array, repeat : bool = true):
 		var file := FileAccess.open(import_data.edited_path, FileAccess.WRITE)
 		for x in csv_rows:
 			if space_after_delimiter:
+				# Formatting must not change the stored CSV cells on repeated saves.
+				x = x.duplicate()
 				for i in x.size():
 					if i == 0: continue
 					x[i] = " " + x[i]
@@ -40,7 +53,7 @@ func duplicate_rows(rows : Array, name_input : String):
 	for x in rows:
 		var new_res = x.duplicate()
 		var index : int = resource_original_positions[x]
-		csv_rows.insert(index, import_data.resource_to_strings(new_res))
+		csv_rows.insert(index, _resource_to_csv_strings(new_res, index))
 		_bump_row_indices(index + 1, 1)
 		resource_original_positions[new_res] = index + 1
 
